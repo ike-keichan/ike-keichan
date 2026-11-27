@@ -1,21 +1,24 @@
-<div align="center"> 
+<div align="center">
   <h2>:chart_with_upwards_trend:　status　:chart_with_upwards_trend:</h2>
-  <img alt="top Langs" height="150px" src="https://github-readme-stats.vercel.app/api/top-langs/?username=ike-keichan&hide=HTML,CSS&layout=compact&theme=tokyonight" />
-  <img alt="github stats" height="150px" src="https://github-readme-stats.vercel.app/api?username=ike-keichan&show_icons=true&theme=tokyonight" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=ike-keichan&hide=HTML,CSS&layout=compact&theme=tokyonight" />
+    <img alt="top Langs" width="273" src="https://github-readme-stats.vercel.app/api/top-langs/?username=ike-keichan&hide=HTML,CSS&layout=compact&theme=default" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=ike-keichan&show_icons=true&theme=tokyonight" />
+    <img alt="github stats" width="359" src="https://github-readme-stats.vercel.app/api?username=ike-keichan&show_icons=true&theme=default" />
+  </picture>
 </div>
 <div align="center">
-  <h2>:trophy:　trophy　:trophy:</h2>
-  <img alt="trophy" height="150px" src="https://github-profile-trophy.vercel.app/?username=ike-keichan&column=8&theme=tokyonight" />
-</div>
-<div align="center">
-  <h2>:art:　art　	:art:</h2>
+  <h2>:art:　art　:art:</h2>
   <div align="left">
     <p>
       These are my artwork programs.
     </p>
     <ul>
-      <li>https://github.com/ike-keichan/kei-lisp</li>
-      <li>https://github.com/ike-keichan/KeiLisp-onWeb</li>
+      <li><a href="https://github.com/ike-keichan/kei-lisp">kei-lisp</a> — A Lisp interpreter implemented in TypeScript</li>
+      <li><a href="https://github.com/ike-keichan/kei-lisp-plugin-graphics">kei-lisp-plugin-graphics</a> — Canvas2D drawing plugin for kei-lisp</li>
+      <li><a href="https://github.com/ike-keichan/kei-lisp-web">kei-lisp-web</a> — A Lisp REPL that runs kei-lisp and kei-lisp-plugin-graphics in a web browser (<a href="https://ike-keichan.github.io/kei-lisp-web/">demo</a>)</li>
     </ul>
   </div>
 </div>
@@ -27,9 +30,10 @@
       I use them as templates or to experiment with something.
     </p>
     <ul>
-      <li>https://github.com/ike-keichan/nextjs-sandbox</li>
-      <li>https://github.com/ike-keichan/fastapi-sandbox</li>
-      <li>https://github.com/ike-keichan/wasm-for-js-sandbox</li>
+      <li><a href="https://github.com/ike-keichan/sandbox-nextjs">sandbox-nextjs</a> — Next.js (ESLint, Stylelint, Jest, Storybook)</li>
+      <li><a href="https://github.com/ike-keichan/sandbox-wasm">sandbox-wasm</a> — WebAssembly (WAT, JavaScript)</li>
+      <li><a href="https://github.com/ike-keichan/sandbox-fastapi">sandbox-fastapi</a> — FastAPI (MySQL, Docker Compose)</li>
+      <li><a href="https://github.com/ike-keichan/sandbox-clojure">sandbox-clojure</a> — Clojure (Ring, Compojure, MySQL)</li>
     </ul>
   </div>
 </div>
