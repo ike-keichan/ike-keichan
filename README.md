@@ -1,24 +1,8 @@
 <div align="center">
   <h2>:chart_with_upwards_trend:　status　:chart_with_upwards_trend:</h2>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/languages-dark.svg" />
-    <img alt="Most Used Languages" width="340" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/languages-light.svg" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/stats-dark.svg" />
-    <img alt="GitHub Stats" width="300" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/stats-light.svg" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/monthly-dark.svg" />
-    <img alt="Monthly Activity" width="340" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/monthly-light.svg" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/streaks-dark.svg" />
-    <img alt="Streaks" width="300" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/streaks-light.svg" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/contributions-dark.svg" />
-    <img alt="Contributions" width="640" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/contributions-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/status-dark.svg" />
+    <img alt="Status" width="640" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/status-light.svg" />
   </picture>
 </div>
 <div align="center">
