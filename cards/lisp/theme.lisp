@@ -12,7 +12,8 @@
             :gold "#e0af68"
             :silver "#a9b1d6"
             :bronze "#c8794a"
-            :unranked "#565f89"))
+            :unranked "#565f89"
+            :grass (list "#2a2e42" "#1f4d47" "#27766b" "#2f9e8f" "#38bdae")))
 
 ;; 明るい画面用の配色。
 (setq *light-theme*
@@ -26,6 +27,7 @@
             :gold "#bf8700"
             :silver "#6e7781"
             :bronze "#a5562a"
-            :unranked "#afb8c1"))
+            :unranked "#afb8c1"
+            :grass (list "#ebedf0" "#9be9a8" "#40c463" "#30a14e" "#216e39")))
 
 (setq *themes* (list *dark-theme* *light-theme*))

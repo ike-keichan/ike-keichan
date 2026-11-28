@@ -2,6 +2,9 @@
 
 const ENDPOINT = 'https://api.github.com/graphql';
 
+/** 草に載せる週の数。 */
+const CALENDAR_WEEKS = 53;
+
 /** 言語の色が設定されていないときに使う色。 */
 const FALLBACK_COLOR = '#8b949e';
 
@@ -23,6 +26,9 @@ const COMMITS_QUERY = `
       contributionsCollection(from: $from, to: $to) {
         totalCommitContributions
         restrictedContributionsCount
+        contributionCalendar {
+          weeks { contributionDays { date weekday contributionCount } }
+        }
       }
     }
   }
@@ -82,8 +88,44 @@ const integer = (value, name) => {
   return value;
 };
 
-const fetchCommits = async (token, login, years) => {
-  const counts = await Promise.all(
+/** 年ごとの応答から、日ごとの活動の数を取り出す。 */
+const calendarDays = (collection) =>
+  collection.contributionCalendar.weeks.flatMap((week) =>
+    week.contributionDays.map((day) => ({
+      date: day.date,
+      weekday: integer(day.weekday, 'weekday'),
+      count: integer(day.contributionCount, 'contributionCount'),
+    })),
+  );
+
+/**
+ * 日ごとの活動の数を、古い順に並べ、today より先の日を除く。
+ *
+ * 年の境目の週は、2つの年の応答に重なって入ることがあるので、同じ日は1つにまとめる。
+ */
+export const mergeDays = (days, today) => {
+  const byDate = new Map(days.map((day) => [day.date, day]));
+
+  return [...byDate.values()]
+    .filter((day) => day.date <= today)
+    .toSorted((first, second) => first.date.localeCompare(second.date));
+};
+
+/**
+ * 草に載せる日を取り出す。今週を含めて weeks 週分で、日曜から始まる。
+ */
+export const lastWeeks = (days, weeks) => {
+  const last = days.at(-1);
+
+  if (last === undefined) {
+    return [];
+  }
+
+  return days.slice(-((weeks - 1) * 7 + last.weekday + 1));
+};
+
+const fetchYears = async (token, login, years) => {
+  const results = await Promise.all(
     years.map(async (year) => {
       const user = await request(token, COMMITS_QUERY, {
         login,
@@ -92,14 +134,19 @@ const fetchCommits = async (token, login, years) => {
       });
       const collection = user.contributionsCollection;
 
-      return (
-        integer(collection.totalCommitContributions, 'totalCommitContributions') +
-        integer(collection.restrictedContributionsCount, 'restrictedContributionsCount')
-      );
+      return {
+        commits:
+          integer(collection.totalCommitContributions, 'totalCommitContributions') +
+          integer(collection.restrictedContributionsCount, 'restrictedContributionsCount'),
+        days: calendarDays(collection),
+      };
     }),
   );
 
-  return counts.reduce((sum, count) => sum + count, 0);
+  return {
+    commits: results.reduce((sum, result) => sum + result.commits, 0),
+    days: results.flatMap((result) => result.days),
+  };
 };
 
 const fetchRepositories = async (token, login) => {
@@ -152,17 +199,21 @@ export const fetchProfile = async (token, login, now = new Date()) => {
     throw new TypeError('GitHub API の応答の createdAt が、日付ではない');
   }
 
-  const [commits, repositories] = await Promise.all([
-    fetchCommits(token, login, overview.contributionsCollection.contributionYears),
+  const [years, repositories] = await Promise.all([
+    fetchYears(token, login, overview.contributionsCollection.contributionYears),
     fetchRepositories(token, login),
   ]);
 
+  const days = mergeDays(years.days, now.toISOString().slice(0, 10));
+
   return {
-    commits,
+    commits: years.commits,
     pullRequests: integer(overview.pullRequests.totalCount, 'pullRequests'),
     issues: integer(overview.issues.totalCount, 'issues'),
     followers: integer(overview.followers.totalCount, 'followers'),
     accountMonths: monthsBetween(createdAt, now),
+    dailyCounts: days.map((day) => day.count),
+    calendar: lastWeeks(days, CALENDAR_WEEKS),
     repositories,
   };
 };

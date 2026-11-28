@@ -13,6 +13,9 @@ GitHub から自分のアカウントの数字を取ってきて、SVG の画像
 | 統計 | `stats-dark.svg`、`stats-light.svg` | スター、コミット、プルリクエスト、Issue、リポジトリの数 |
 | 言語 | `languages-dark.svg`、`languages-light.svg` | 使っている言語の割合（コードの量の多い順に6つ） |
 | トロフィー | `trophies-dark.svg`、`trophies-light.svg` | 8つの項目の数と、数に応じたランク（SSS〜C） |
+| 連続記録 | `streaks-dark.svg`、`streaks-light.svg` | 活動した日の合計、いまの連続日数、最長の連続日数 |
+| 月ごとの活動 | `monthly-dark.svg`、`monthly-light.svg` | 直近12か月の、月ごとの活動の数 |
+| 草 | `contributions-dark.svg`、`contributions-light.svg` | 直近53週の、日ごとの活動の数を、マス目の色で表したもの |
 
 それぞれ、暗い画面用（`dark`）と、明るい画面用（`light`）の2つを作る。
 
@@ -39,6 +42,7 @@ SVG は、入れ子になった、かっこの構造である。Lisp のリス�
 | `lisp/stats-card.lisp` | 統計のカード |
 | `lisp/languages-card.lisp` | 言語のカード。言語ごとの集計と、割合の計算も行う |
 | `lisp/trophies.lisp` | トロフィー。ランクの境目の数、ランクの判定、トロフィーの絵 |
+| `lisp/activity.lisp` | 連続記録、月ごとの活動、草。連続日数の計算と、月ごとの集計も行う |
 | `lisp/main.lisp` | 起点。書き出すファイル（名前と中身）のリストを作る |
 | `src/main.js` | 起点。下の2つをつなぎ、画像をファイルに書き出す |
 | `src/github.js` | GitHub の GraphQL API から、数字を取ってくる |
@@ -75,7 +79,7 @@ GitHub Actions で、非公開のリポジトリも数に入れるには、次�
 
 ## 実行方法
 
-このディレクトリで、画像を作る。`dist/` に、6つの SVG が書き出される。
+このディレクトリで、画像を作る。`dist/` に、12個の SVG が書き出される。
 
 ```sh
 GH_TOKEN="$(gh auth token)" npm run generate
@@ -102,6 +106,9 @@ GitHub Actions は、次のときに動く。
 - 言語の割合は、GitHub が判定した、言語ごとのコードの量（バイト数）で決まる。`lisp/config.lisp` の `*language-excluded-repositories*` に書いたリポジトリは、集計に入れない。
 - トロフィーのランクの境目の数は、[github-profile-trophy](https://github.com/ryo-ma/github-profile-trophy) のものに合わせている。Languages の境目だけは、独自に決めた。境目は `lisp/trophies.lisp` の `*trophy-thresholds*` で変えられる。
 - トロフィーの Experience は、アカウントを作ってからの年数である。
+- 活動の数は、GitHub のプロフィールの草と同じもの（コミット、プルリクエスト、Issue、レビューなど）で、非公開のリポジトリでの活動も含む。日付の区切りは、協定世界時（UTC）である。
+- いまの連続日数は、今日にまだ活動がないときは、昨日までの連続日数である。
+- 日ごとの活動の数は、数千個になる。深い再帰は処理系のスタックを使い切るので、長いリストは `reduce` と `mapcar` でたどっている。
 - 画像には、非公開のリポジトリの名前は出ない。出るのは、合計の数と、言語の割合だけである。
 - `output` ブランチは、動くたびに、1つのコミットで上書きされる。
-- kei-lisp の引数リストは、省略できる引数（`&optional`）に対応していないので、使わずに書いてある。
+- kei-lisp の引数リストは、省略できる引数（`&optional`）に対応していないので、使わずに書いてある。`append` は、引数を2つしか受け取らないので、重ねて呼んでいる。

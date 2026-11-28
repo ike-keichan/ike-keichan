@@ -12,6 +12,18 @@ const profile = {
   issues: 9,
   followers: 0,
   accountMonths: 101,
+  dailyCounts: [1, 2, 0, 3, 1, 4, 0],
+  calendar: [
+    { date: '2026-10-25', weekday: 0, count: 0 },
+    { date: '2026-10-26', weekday: 1, count: 2 },
+    { date: '2026-10-27', weekday: 2, count: 12 },
+    { date: '2026-10-28', weekday: 3, count: 0 },
+    { date: '2026-10-29', weekday: 4, count: 0 },
+    { date: '2026-10-30', weekday: 5, count: 0 },
+    { date: '2026-10-31', weekday: 6, count: 1 },
+    { date: '2026-11-01', weekday: 0, count: 5 },
+    { date: '2026-11-02', weekday: 1, count: 0 },
+  ],
   repositories: [
     {
       name: 'first',
@@ -98,7 +110,20 @@ test('card-files は、配色ごとに、2つのカードのファイルを返�
 
   assert.deepEqual(
     files.map((file) => file.name),
-    ['stats-dark.svg', 'languages-dark.svg', 'trophies-dark.svg', 'stats-light.svg', 'languages-light.svg', 'trophies-light.svg'],
+    [
+      'stats-dark.svg',
+      'languages-dark.svg',
+      'trophies-dark.svg',
+      'streaks-dark.svg',
+      'monthly-dark.svg',
+      'contributions-dark.svg',
+      'stats-light.svg',
+      'languages-light.svg',
+      'trophies-light.svg',
+      'streaks-light.svg',
+      'monthly-light.svg',
+      'contributions-light.svg',
+    ],
   );
 
   for (const file of files) {
@@ -162,4 +187,59 @@ test('トロフィーは、項目ごとに、ランクと数を描く', () => {
   }
 
   assert.ok(!trophies.content.includes('student-internship'));
+});
+
+test('連続記録は、活動した日の数、いまの連続日数、最長の連続日数を返す', () => {
+  assert.equal(text('(to-string (count-active-days (list 1 2 0 3 1 4 0)))'), '5');
+  assert.equal(text('(to-string (longest-streak (list 1 2 0 3 1 4 0)))'), '3');
+  assert.equal(text('(to-string (longest-streak nil))'), '0');
+});
+
+test('current-streak は、今日にまだ活動がないとき、昨日までの連続日数を返す', () => {
+  assert.equal(text('(to-string (current-streak (list 1 2 0 3 1 4)))'), '3');
+  assert.equal(text('(to-string (current-streak (list 1 2 0 3 1 4 0)))'), '3');
+  assert.equal(text('(to-string (current-streak (list 1 2 0 3 1 0 0)))'), '0');
+  assert.equal(text('(to-string (current-streak nil))'), '0');
+});
+
+test('長いリストでも、連続記録を計算できる', () => {
+  const counts = Array.from({ length: 5000 }, (_, index) => (index % 10 === 0 ? 0 : 1));
+
+  interpreter.evalString(`(setq *long-counts* (quote ${toLisp(counts)}))`);
+  assert.equal(text('(to-string (count-active-days *long-counts*))'), '4500');
+  assert.equal(text('(to-string (longest-streak *long-counts*))'), '9');
+});
+
+test('grass-level は、活動の数から、色の段階を返す', () => {
+  assert.equal(text('(to-string (mapcar (lambda (count) (grass-level count)) (list 0 1 2 3 5 6 9 10 200)))'), '(0 1 1 2 2 3 3 4 4)');
+});
+
+test('map-indexed は、番号を付けて関数を呼び、nil でない結果を集める', () => {
+  assert.equal(text('(to-string (map-indexed (lambda (index item) (if (= index 1) nil (+ index item))) (list 10 20 30)))'), '(10 32)');
+});
+
+test('monthly-counts は、月ごとに合計し、古い順に並べる', () => {
+  assert.equal(
+    text('(join-strings (mapcar (lambda (month) (concatenate (getf month :month) "=" (to-string (getf month :count)) " ")) (monthly-counts (getf *test-profile* :calendar) 12)))'),
+    '2026-10=15 2026-11=5 ',
+  );
+  assert.equal(
+    text('(join-strings (mapcar (lambda (month) (getf month :month)) (monthly-counts (getf *test-profile* :calendar) 1)))'),
+    '2026-11',
+  );
+});
+
+test('活動のカードは、連続記録、月の名前、マス目を描く', () => {
+  const files = renderCardFiles(interpreter, profile);
+  const find = (name) => files.find((file) => file.name === name).content;
+
+  for (const expected of ['>Active days<', '>5<', '>Current streak<', '>3<', '>Longest streak<']) {
+    assert.ok(find('streaks-dark.svg').includes(expected), `${expected} がない`);
+  }
+
+  assert.ok(find('monthly-dark.svg').includes('>Oct<'));
+  assert.ok(find('monthly-dark.svg').includes('>Nov<'));
+  assert.ok(find('contributions-dark.svg').includes('>20 in the last year<'));
+  assert.ok(find('contributions-dark.svg').includes('>Nov<'));
+  assert.equal(find('contributions-dark.svg').match(/<rect /g).length, 10);
 });
