@@ -10,6 +10,13 @@
   </picture>
 </div>
 <div align="center">
+  <h2>:trophy:　trophy　:trophy:</h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/trophies-dark.svg" />
+    <img alt="Trophies" width="640" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/trophies-light.svg" />
+  </picture>
+</div>
+<div align="center">
   <h2>:art:　art　:art:</h2>
   <div align="left">
     <p>
