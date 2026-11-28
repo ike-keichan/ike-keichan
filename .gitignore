@@ -4,3 +4,9 @@
 
 # cache
 .DS_Store
+
+# generated
+cards/dist
+
+# packages
+node_modules

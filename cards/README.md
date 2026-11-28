@@ -1,0 +1,102 @@
+# cards
+
+プロフィールの README に表示する画像（カード）を、[kei-lisp](https://github.com/ike-keichan/kei-lisp) で描く道具。
+
+## 概要
+
+GitHub から自分のアカウントの数字を取ってきて、SVG の画像を作る。GitHub Actions が毎日動かし、作った画像を `output` ブランチに置く。プロフィールの README は、そのブランチの画像を表示する。
+
+外の配信サービスを使わないので、サービスが止まって画像が表示されなくなることがない。
+
+| カード | ファイル | 内容 |
+| --- | --- | --- |
+| 統計 | `stats-dark.svg`、`stats-light.svg` | スター、コミット、プルリクエスト、Issue、リポジトリの数 |
+| 言語 | `languages-dark.svg`、`languages-light.svg` | 使っている言語の割合（コードの量の多い順に6つ） |
+
+それぞれ、暗い画面用（`dark`）と、明るい画面用（`light`）の2つを作る。
+
+### Lisp で描く
+
+SVG は、入れ子になった、かっこの構造である。Lisp のリストも同じ構造なので、SVG を、そのままリストとして書ける。
+
+```lisp
+(render-svg '(text (:x 20 :y 32 :fill "#70a5fd") "GitHub Stats"))
+;; => "<text x=\"20\" y=\"32\" fill=\"#70a5fd\">GitHub Stats</text>"
+```
+
+カードは、このリストを組み立てる関数として書いてある。数の集計、言語の割合の計算、カードの組み立て、SVG の文字への変換は、すべて Lisp で行う。JavaScript が受け持つのは、kei-lisp にない、GitHub との通信と、ファイルの書き出しだけである。
+
+## ディレクトリ構成
+
+| ディレクトリ・ファイル | 内容 |
+| --- | --- |
+| `lisp/config.lisp` | 設定。アカウント、言語のカードに載せない言語、言語の集計に入れないリポジトリなど |
+| `lisp/text.lisp` | 数や文字を、SVG に書ける文字にする（3桁の区切り、小数の桁、文字の置き換え） |
+| `lisp/svg.lisp` | リストで書いた SVG を、文字にする |
+| `lisp/theme.lisp` | 配色 |
+| `lisp/card.lisp` | カードに共通する、枠と題 |
+| `lisp/stats-card.lisp` | 統計のカード |
+| `lisp/languages-card.lisp` | 言語のカード。言語ごとの集計と、割合の計算も行う |
+| `lisp/main.lisp` | 起点。書き出すファイル（名前と中身）のリストを作る |
+| `src/main.js` | 起点。下の2つをつなぎ、画像をファイルに書き出す |
+| `src/github.js` | GitHub の GraphQL API から、数字を取ってくる |
+| `src/lisp.js` | kei-lisp の処理系を用意し、JavaScript の値を Lisp に渡す |
+| `test/lisp.test.js` | Lisp の関数のテスト |
+| `dist/` | 画像の出力先。Git の管理には入れない |
+| `../.github/workflows/generate-cards.yml` | GitHub Actions の定義 |
+
+## 実行環境
+
+| ソフトウェア | バージョン | 用途 | 補足 |
+| --- | --- | --- | --- |
+| Node.js | 24.22.1 | プログラムの実行 | `.node-version` に記録 |
+| kei-lisp | 3.0.1 | Lisp の処理系 | `package.json` に記録。ほかのパッケージには頼っていない |
+
+## セットアップ
+
+1. [Node.js](https://nodejs.org/) の 24 系をインストールする。`node --version` でバージョンが表示されれば、使える。
+2. このディレクトリで、kei-lisp をインストールする。
+
+   ```sh
+   npm ci
+   ```
+
+3. GitHub のトークンを用意する。[GitHub CLI](https://cli.github.com/) にログインしていれば、`gh auth token` で取り出せる。
+
+GitHub Actions で、非公開のリポジトリも数に入れるには、次の設定をする。
+
+1. GitHub の「Settings → Developer settings → Personal access tokens → Tokens (classic)」で、`repo` と `read:user` の権限を付けたトークンを作る。
+2. このリポジトリの「Settings → Secrets and variables → Actions」で、`STATS_TOKEN` という名前のシークレットに、そのトークンを登録する。
+
+`STATS_TOKEN` がないときは、公開のリポジトリだけで集計する。
+
+## 実行方法
+
+このディレクトリで、画像を作る。`dist/` に、4つの SVG が書き出される。
+
+```sh
+GH_TOKEN="$(gh auth token)" npm run generate
+```
+
+テストを実行する。
+
+```sh
+npm test
+```
+
+GitHub Actions は、次のときに動く。
+
+| きっかけ | 内容 |
+| --- | --- |
+| 毎日 06:00（日本時間） | 数字を取り直して、画像を作り直す |
+| `main` の `cards/` か、ワークフローの定義が変わったとき | 変更を反映した画像を作る |
+| 手動 | リポジトリの「Actions → Generate cards → Run workflow」 |
+
+## 備考
+
+- コミットの数は、アカウントを作ってからの合計である。非公開のリポジトリでの活動も含む。
+- スターの数、リポジトリの数、言語の割合は、自分が所有するリポジトリ（フォークを除く）で数える。
+- 言語の割合は、GitHub が判定した、言語ごとのコードの量（バイト数）で決まる。`lisp/config.lisp` の `*language-excluded-repositories*` に書いたリポジトリは、集計に入れない。
+- 画像には、非公開のリポジトリの名前は出ない。出るのは、合計の数と、言語の割合だけである。
+- `output` ブランチは、動くたびに、1つのコミットで上書きされる。
+- kei-lisp の引数リストは、省略できる引数（`&optional`）に対応していないので、使わずに書いてある。

@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { createInterpreter, evalToString, renderCardFiles, toLisp } from '../src/lisp.js';
+
+const interpreter = createInterpreter();
+const text = (source) => evalToString(interpreter, source);
+
+const profile = {
+  commits: 3456,
+  pullRequests: 78,
+  issues: 9,
+  repositories: [
+    {
+      name: 'first',
+      stars: 5,
+      languages: [
+        { name: 'TypeScript', color: '#3178c6', size: 600 },
+        { name: 'HTML', color: '#e34c26', size: 5000 },
+      ],
+    },
+    {
+      name: 'second',
+      stars: 7,
+      languages: [
+        { name: 'Python', color: '#3572A5', size: 200 },
+        { name: 'TypeScript', color: '#3178c6', size: 200 },
+      ],
+    },
+    {
+      name: 'student-internship',
+      stars: 0,
+      languages: [{ name: 'Ruby', color: '#701516', size: 90000 }],
+    },
+  ],
+};
+
+test('toLisp は、JavaScript の値を、Lisp のデータの書き方にする', () => {
+  assert.equal(toLisp({ pullRequests: 3, name: 'a "b" \\c', items: [1, 'x'] }), '(:pull-requests 3 :name "a \\"b\\" \\\\c" :items (1 "x"))');
+  assert.throws(() => toLisp(1.5), TypeError);
+  assert.throws(() => toLisp(null), TypeError);
+});
+
+test('format-number は、3桁ごとにコンマで区切る', () => {
+  assert.equal(text('(format-number 0)'), '0');
+  assert.equal(text('(format-number 999)'), '999');
+  assert.equal(text('(format-number 1000)'), '1,000');
+  assert.equal(text('(format-number 1234567)'), '1,234,567');
+  assert.equal(text('(format-number 1002003)'), '1,002,003');
+});
+
+test('format-fixed は、小数点以下の桁をそろえる', () => {
+  assert.equal(text('(format-fixed 66.666 1)'), '66.7');
+  assert.equal(text('(format-fixed 3.04 1)'), '3.0');
+  assert.equal(text('(format-fixed 0.5 2)'), '0.50');
+  assert.equal(text('(format-fixed 12.3 0)'), '12');
+  assert.equal(text('(format-fixed 100.0 1)'), '100.0');
+});
+
+test('escape-xml は、SVG に入れられない文字を置き換える', () => {
+  assert.equal(text(`(escape-xml ${toLisp(`<a href="x">'&'</a>`)})`), '&lt;a href=&quot;x&quot;&gt;&apos;&amp;&apos;&lt;/a&gt;');
+  assert.equal(text('(escape-xml "")'), '');
+});
+
+test('render-svg は、リストで書いた要素を、SVG の文字にする', () => {
+  assert.equal(text(`(render-svg '(rect (:x 1 :y 2.5 :fill "#fff")))`), '<rect x="1" y="2.50" fill="#fff"/>');
+  assert.equal(text(`(render-svg '(g () (text (:font-size 12) "a<b" (tspan () 3))))`), '<g><text font-size="12">a&lt;b<tspan>3</tspan></text></g>');
+});
+
+test('render-svg は、書けない値があると、エラーにする', () => {
+  assert.throws(() => text(`(render-svg '(rect (:x oops)))`));
+});
+
+test('sum-languages は、リポジトリをまたいで言語ごとに足し、多い順に並べる', () => {
+  interpreter.evalString(`(setq *test-profile* (quote ${toLisp(profile)}))`);
+
+  assert.equal(
+    text('(join-strings (mapcar (lambda (language) (concatenate (getf language :name) "=" (to-string (getf language :size)) " ")) (sum-languages (getf *test-profile* :repositories))))'),
+    'Ruby=90000 HTML=5000 TypeScript=800 Python=200 ',
+  );
+});
+
+test('profile-languages は、設定のリポジトリと言語を除き、残りの合計を 100% とする', () => {
+  assert.equal(
+    text('(join-strings (mapcar (lambda (language) (concatenate (getf language :name) "=" (format-fixed (getf language :percentage) 1) " ")) (profile-languages *test-profile*)))'),
+    'TypeScript=80.0 Python=20.0 ',
+  );
+});
+
+test('select-languages は、言語がないとき、空のリストを返す', () => {
+  assert.equal(text('(to-string (select-languages nil nil 6))'), 'nil');
+});
+
+test('card-files は、配色ごとに、2つのカードのファイルを返す', () => {
+  const files = renderCardFiles(interpreter, profile);
+
+  assert.deepEqual(
+    files.map((file) => file.name),
+    ['stats-dark.svg', 'languages-dark.svg', 'stats-light.svg', 'languages-light.svg'],
+  );
+
+  for (const file of files) {
+    assert.match(file.content, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" /);
+    assert.match(file.content, /<\/svg>$/);
+  }
+});
+
+test('統計のカードは、合計したスターと、リポジトリの数と、区切りを付けた数を描く', () => {
+  const [stats] = renderCardFiles(interpreter, profile);
+
+  for (const expected of ['>Stars<', '>12<', '>Commits<', '>3,456<', '>Pull requests<', '>78<', '>Issues<', '>9<', '>Repositories<', '>3<']) {
+    assert.ok(stats.content.includes(expected), `${expected} がない`);
+  }
+
+  assert.ok(stats.content.includes('fill="#1a1b27"'));
+});
+
+test('言語のカードは、言語の名前と割合を描き、非公開のリポジトリの名前を出さない', () => {
+  const [, languages] = renderCardFiles(interpreter, profile);
+
+  assert.ok(languages.content.includes('TypeScript <tspan fill="#38bdae" font-weight="600">80.0%</tspan>'));
+  assert.ok(languages.content.includes('Python <tspan fill="#38bdae" font-weight="600">20.0%</tspan>'));
+  assert.ok(!languages.content.includes('Ruby'));
+  assert.ok(!languages.content.includes('HTML'));
+  assert.ok(!languages.content.includes('student-internship'));
+  assert.ok(!languages.content.includes('first'));
+});
