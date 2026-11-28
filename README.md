@@ -8,6 +8,18 @@
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/stats-dark.svg" />
     <img alt="GitHub Stats" width="300" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/stats-light.svg" />
   </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/monthly-dark.svg" />
+    <img alt="Monthly Activity" width="340" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/monthly-light.svg" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/streaks-dark.svg" />
+    <img alt="Streaks" width="300" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/streaks-light.svg" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/contributions-dark.svg" />
+    <img alt="Contributions" width="640" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/contributions-light.svg" />
+  </picture>
 </div>
 <div align="center">
   <h2>:trophy:　trophy　:trophy:</h2>
