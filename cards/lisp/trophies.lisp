@@ -20,9 +20,10 @@
             :experience (list 240 180 120 90 60 36 18 6)))
 
 (setq *trophy-columns* 4)
-(setq *trophy-width* 151)
+;; トロフィー2つと、すきま1つで、カード1つ分の幅になる。
+(setq *trophy-gap* *card-gap*)
+(setq *trophy-width* (/ (- *card-width* *trophy-gap*) 2))
 (setq *trophy-height* 130)
-(setq *trophy-gap* 12)
 
 ;; 月数を、年数の文字にする。 (format-years 101) => "8 years"
 (defun format-years (months)

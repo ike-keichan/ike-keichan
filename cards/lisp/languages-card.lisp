@@ -1,6 +1,6 @@
 ;;; 使っている言語のカード。
 
-(setq *languages-card-width* 340)
+(setq *languages-card-width* *card-width*)
 (setq *languages-bar-x* 20)
 (setq *languages-bar-y* 48)
 (setq *languages-bar-height* 8)
@@ -98,11 +98,14 @@
       (cons (languages-legend-item (car languages) theme index)
             (languages-legend (cdr languages) theme (+ index 1)))))
 
+;; 使っている言語のカードの要素を返す。
+(defun languages-card (languages theme)
+  (card theme
+        *languages-card-width*
+        "Most Used Languages"
+        (append (languages-bar languages theme)
+                (languages-legend languages theme 0))))
+
 ;; 使っている言語のカードを、SVG の文字で返す。
 (defun render-languages-card (languages theme)
-  (render-svg
-   (card theme
-         *languages-card-width*
-         "Most Used Languages"
-         (append (languages-bar languages theme)
-                 (languages-legend languages theme 0)))))
+  (render-svg (languages-card languages theme)))

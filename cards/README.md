@@ -10,6 +10,7 @@ GitHub から自分のアカウントの数字を取ってきて、SVG の画像
 
 | カード | ファイル | 内容 |
 | --- | --- | --- |
+| status | `status-dark.svg`、`status-light.svg` | 下の、統計、言語、連続記録、月ごとの活動、草の5つを、1つの画像に並べたもの。プロフィールの README は、これを表示する |
 | 統計 | `stats-dark.svg`、`stats-light.svg` | スター、コミット、プルリクエスト、Issue、リポジトリの数 |
 | 言語 | `languages-dark.svg`、`languages-light.svg` | 使っている言語の割合（コードの量の多い順に6つ） |
 | トロフィー | `trophies-dark.svg`、`trophies-light.svg` | 8つの項目の数と、数に応じたランク（SSS〜C） |
@@ -43,6 +44,7 @@ SVG は、入れ子になった、かっこの構造である。Lisp のリス�
 | `lisp/languages-card.lisp` | 言語のカード。言語ごとの集計と、割合の計算も行う |
 | `lisp/trophies.lisp` | トロフィー。ランクの境目の数、ランクの判定、トロフィーの絵 |
 | `lisp/activity.lisp` | 連続記録、月ごとの活動、草。連続日数の計算と、月ごとの集計も行う |
+| `lisp/status.lisp` | 5つのカードを、1つの画像に並べる |
 | `lisp/main.lisp` | 起点。書き出すファイル（名前と中身）のリストを作る |
 | `src/main.js` | 起点。下の2つをつなぎ、画像をファイルに書き出す |
 | `src/github.js` | GitHub の GraphQL API から、数字を取ってくる |
@@ -79,7 +81,7 @@ GitHub Actions で、非公開のリポジトリも数に入れるには、次�
 
 ## 実行方法
 
-このディレクトリで、画像を作る。`dist/` に、12個の SVG が書き出される。
+このディレクトリで、画像を作る。`dist/` に、14個の SVG が書き出される。
 
 ```sh
 GH_TOKEN="$(gh auth token)" npm run generate
@@ -101,6 +103,7 @@ GitHub Actions は、次のときに動く。
 
 ## 備考
 
+- カードの幅は、トロフィー2つ分（314px）にそろえてある。草と、status の画像と、トロフィーの画像は、トロフィー4つ分（640px）である。カードどうしのすきまは、すべて 12px である。大きさは `lisp/card.lisp` で決めている。
 - コミットの数は、アカウントを作ってからの合計である。非公開のリポジトリでの活動も含む。
 - スターの数、リポジトリの数、言語の割合は、自分が所有するリポジトリ（フォークを除く）で数える。
 - 言語の割合は、GitHub が判定した、言語ごとのコードの量（バイト数）で決まる。`lisp/config.lisp` の `*language-excluded-repositories*` に書いたリポジトリは、集計に入れない。

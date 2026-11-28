@@ -52,7 +52,7 @@
   (let ((state (scan-streaks counts)))
     (if (> (car state) 0) (car state) (car (cdr state)))))
 
-(setq *streak-card-width* 300)
+(setq *streak-card-width* *card-width*)
 
 ;; 連続記録の1つ分（大きな数と、その下の見出し）の要素を返す。
 (defun streak-item (theme x value label)
@@ -62,21 +62,24 @@
       (text (:x ,x :y 126 :font-size 11 :text-anchor "middle" :fill ,(getf theme :label))
             ,label)))
 
+;; 連続記録のカードの要素を返す。
+(defun streak-card (profile theme)
+  (let ((counts (getf profile :daily-counts)))
+    (card theme
+          *streak-card-width*
+          "Streaks"
+          (list (streak-item theme (* *streak-card-width* (/ 1 6.0)) (count-active-days counts) "Active days")
+                (streak-item theme (* *streak-card-width* (/ 3 6.0)) (current-streak counts) "Current streak")
+                (streak-item theme (* *streak-card-width* (/ 5 6.0)) (longest-streak counts) "Longest streak")))))
+
 ;; 連続記録のカードを、SVG の文字で返す。
 (defun render-streak-card (profile theme)
-  (let ((counts (getf profile :daily-counts)))
-    (render-svg
-     (card theme
-           *streak-card-width*
-           "Streaks"
-           (list (streak-item theme 56 (count-active-days counts) "Active days")
-                 (streak-item theme 150 (current-streak counts) "Current streak")
-                 (streak-item theme 244 (longest-streak counts) "Longest streak"))))))
+  (render-svg (streak-card profile theme)))
 
 ;;; ---------------------------------------------------------------------------
 ;;; 草（直近の活動を、週ごとの列に並べたマス目）
 
-(setq *grass-card-width* 640)
+(setq *grass-card-width* *wide-card-width*)
 (setq *grass-cell-size* 9)
 (setq *grass-cell-step* 11)
 (setq *grass-top* 62)
@@ -129,27 +132,30 @@
          nil))
    calendar))
 
-;; 草のカードを、SVG の文字で返す。
-(defun render-grass-card (profile theme)
+;; 草のカードの要素を返す。
+(defun grass-card (profile theme)
   (let* ((calendar (getf profile :calendar))
          (left (grass-left calendar))
          (total (reduce (lambda (sum day) (+ sum (getf day :count))) calendar 0)))
-    (render-svg
-     (card theme
-           *grass-card-width*
-           "Contributions"
-           ;; kei-lisp の append は、引数を2つしか受け取らないので、重ねて呼ぶ。
-           (append
-            (list `(text (:x ,(- *grass-card-width* 20) :y 32 :font-size 12 :text-anchor "end"
-                          :fill ,(getf theme :label))
-                         ,(concatenate (format-number total) " in the last year")))
-            (append (grass-month-labels calendar theme left)
-                    (grass-cells calendar theme left)))))))
+    (card theme
+          *grass-card-width*
+          "Contributions"
+          ;; kei-lisp の append は、引数を2つしか受け取らないので、重ねて呼ぶ。
+          (append
+           (list `(text (:x ,(- *grass-card-width* 20) :y 32 :font-size 12 :text-anchor "end"
+                         :fill ,(getf theme :label))
+                        ,(concatenate (format-number total) " in the last year")))
+           (append (grass-month-labels calendar theme left)
+                   (grass-cells calendar theme left))))))
+
+;; 草のカードを、SVG の文字で返す。
+(defun render-grass-card (profile theme)
+  (render-svg (grass-card profile theme)))
 
 ;;; ---------------------------------------------------------------------------
 ;;; 月ごとの活動
 
-(setq *monthly-card-width* 340)
+(setq *monthly-card-width* *card-width*)
 (setq *monthly-month-count* 12)
 (setq *monthly-baseline* 132)
 (setq *monthly-bar-height* 68)
@@ -186,10 +192,13 @@
                    ,(month-name (read-from-string (subseq (getf month :month) 5 7)))))))
      months)))
 
+;; 月ごとの活動のカードの要素を返す。
+(defun monthly-card (profile theme)
+  (card theme
+        *monthly-card-width*
+        "Monthly Activity"
+        (monthly-bars (monthly-counts (getf profile :calendar) *monthly-month-count*) theme)))
+
 ;; 月ごとの活動のカードを、SVG の文字で返す。
 (defun render-monthly-card (profile theme)
-  (render-svg
-   (card theme
-         *monthly-card-width*
-         "Monthly Activity"
-         (monthly-bars (monthly-counts (getf profile :calendar) *monthly-month-count*) theme))))
+  (render-svg (monthly-card profile theme)))

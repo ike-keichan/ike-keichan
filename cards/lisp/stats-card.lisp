@@ -1,6 +1,6 @@
 ;;; 統計のカード。
 
-(setq *stats-card-width* 300)
+(setq *stats-card-width* *card-width*)
 (setq *stats-first-row-y* 60)
 (setq *stats-row-height* 24)
 
@@ -34,10 +34,13 @@
       (cons (stats-row theme (car rows) y)
             (stats-row-elements theme (cdr rows) (+ y *stats-row-height*)))))
 
+;; 統計のカードの要素を返す。
+(defun stats-card (profile theme)
+  (card theme
+        *stats-card-width*
+        "GitHub Stats"
+        (stats-row-elements theme (stats-rows profile) *stats-first-row-y*)))
+
 ;; 統計のカードを、SVG の文字で返す。
 (defun render-stats-card (profile theme)
-  (render-svg
-   (card theme
-         *stats-card-width*
-         "GitHub Stats"
-         (stats-row-elements theme (stats-rows profile) *stats-first-row-y*))))
+  (render-svg (stats-card profile theme)))

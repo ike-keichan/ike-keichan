@@ -111,12 +111,14 @@ test('card-files は、配色ごとに、2つのカードのファイルを返�
   assert.deepEqual(
     files.map((file) => file.name),
     [
+      'status-dark.svg',
       'stats-dark.svg',
       'languages-dark.svg',
       'trophies-dark.svg',
       'streaks-dark.svg',
       'monthly-dark.svg',
       'contributions-dark.svg',
+      'status-light.svg',
       'stats-light.svg',
       'languages-light.svg',
       'trophies-light.svg',
@@ -133,7 +135,7 @@ test('card-files は、配色ごとに、2つのカードのファイルを返�
 });
 
 test('統計のカードは、合計したスターと、リポジトリの数と、区切りを付けた数を描く', () => {
-  const [stats] = renderCardFiles(interpreter, profile);
+  const stats = renderCardFiles(interpreter, profile).find((file) => file.name === 'stats-dark.svg');
 
   for (const expected of ['>Stars<', '>12<', '>Commits<', '>3,456<', '>Pull requests<', '>78<', '>Issues<', '>9<', '>Repositories<', '>3<']) {
     assert.ok(stats.content.includes(expected), `${expected} がない`);
@@ -143,7 +145,7 @@ test('統計のカードは、合計したスターと、リポジトリの数�
 });
 
 test('言語のカードは、言語の名前と割合を描き、非公開のリポジトリの名前を出さない', () => {
-  const [, languages] = renderCardFiles(interpreter, profile);
+  const languages = renderCardFiles(interpreter, profile).find((file) => file.name === 'languages-dark.svg');
 
   assert.ok(languages.content.includes('TypeScript <tspan fill="#38bdae" font-weight="600">80.0%</tspan>'));
   assert.ok(languages.content.includes('Python <tspan fill="#38bdae" font-weight="600">20.0%</tspan>'));
@@ -242,4 +244,31 @@ test('活動のカードは、連続記録、月の名前、マス目を描く',
   assert.ok(find('contributions-dark.svg').includes('>20 in the last year<'));
   assert.ok(find('contributions-dark.svg').includes('>Nov<'));
   assert.equal(find('contributions-dark.svg').match(/<rect /g).length, 10);
+});
+
+test('place は、要素の属性に、位置を足す', () => {
+  assert.equal(text(`(render-svg (place '(svg (:width 10) (rect ())) 5 7))`), '<svg x="5" y="7" width="10"><rect/></svg>');
+});
+
+test('status の画像は、5つのカードを、すきまをそろえて並べる', () => {
+  const status = renderCardFiles(interpreter, profile).find((file) => file.name === 'status-dark.svg').content;
+
+  assert.match(status, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="640" height="534" /);
+
+  for (const expected of [
+    '<svg x="0" y="0" xmlns="http://www.w3.org/2000/svg" width="314" height="170"',
+    '<svg x="326" y="0" xmlns="http://www.w3.org/2000/svg" width="314" height="170"',
+    '<svg x="0" y="182" xmlns="http://www.w3.org/2000/svg" width="314" height="170"',
+    '<svg x="326" y="182" xmlns="http://www.w3.org/2000/svg" width="314" height="170"',
+    '<svg x="0" y="364" xmlns="http://www.w3.org/2000/svg" width="640" height="170"',
+  ]) {
+    assert.ok(status.includes(expected), `${expected} がない`);
+  }
+});
+
+test('トロフィーの画像の幅は、カード2つ分の幅と同じである', () => {
+  const trophies = renderCardFiles(interpreter, profile).find((file) => file.name === 'trophies-dark.svg').content;
+
+  assert.match(trophies, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="640" /);
+  assert.equal(text('(to-string (+ (* *trophy-width* 2) *trophy-gap*))'), '314');
 });

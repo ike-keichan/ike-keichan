@@ -15,6 +15,7 @@ const LISP_FILES = [
   'languages-card.lisp',
   'trophies.lisp',
   'activity.lisp',
+  'status.lisp',
   'main.lisp',
 ];
 

@@ -10,7 +10,9 @@
 
 ;; 配色1つ分の、ファイルのリストを返す。
 (defun theme-card-files (profile languages theme)
-  (list (list (concatenate "stats-" (getf theme :name) ".svg")
+  (list (list (concatenate "status-" (getf theme :name) ".svg")
+              (render-status-board profile languages theme))
+        (list (concatenate "stats-" (getf theme :name) ".svg")
               (render-stats-card profile theme))
         (list (concatenate "languages-" (getf theme :name) ".svg")
               (render-languages-card languages theme))
