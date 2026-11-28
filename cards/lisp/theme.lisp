@@ -8,7 +8,11 @@
             :title "#70a5fd"
             :label "#a9b1d6"
             :value "#38bdae"
-            :track "#2f334d"))
+            :track "#2f334d"
+            :gold "#e0af68"
+            :silver "#a9b1d6"
+            :bronze "#c8794a"
+            :unranked "#565f89"))
 
 ;; 明るい画面用の配色。
 (setq *light-theme*
@@ -18,6 +22,10 @@
             :title "#0969da"
             :label "#57606a"
             :value "#1f2328"
-            :track "#eaeef2"))
+            :track "#eaeef2"
+            :gold "#bf8700"
+            :silver "#6e7781"
+            :bronze "#a5562a"
+            :unranked "#afb8c1"))
 
 (setq *themes* (list *dark-theme* *light-theme*))

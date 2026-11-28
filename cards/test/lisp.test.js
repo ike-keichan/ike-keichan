@@ -10,6 +10,8 @@ const profile = {
   commits: 3456,
   pullRequests: 78,
   issues: 9,
+  followers: 0,
+  accountMonths: 101,
   repositories: [
     {
       name: 'first',
@@ -96,7 +98,7 @@ test('card-files は、配色ごとに、2つのカードのファイルを返�
 
   assert.deepEqual(
     files.map((file) => file.name),
-    ['stats-dark.svg', 'languages-dark.svg', 'stats-light.svg', 'languages-light.svg'],
+    ['stats-dark.svg', 'languages-dark.svg', 'trophies-dark.svg', 'stats-light.svg', 'languages-light.svg', 'trophies-light.svg'],
   );
 
   for (const file of files) {
@@ -124,4 +126,40 @@ test('言語のカードは、言語の名前と割合を描き、非公開の�
   assert.ok(!languages.content.includes('HTML'));
   assert.ok(!languages.content.includes('student-internship'));
   assert.ok(!languages.content.includes('first'));
+});
+
+test('trophy-rank-index は、数が届いている、いちばん上のランクの位置を返す', () => {
+  const thresholds = '(list 4000 2000 1000 500 200 100 10 1)';
+
+  assert.equal(text(`(to-string (trophy-rank-index 4000 ${thresholds} 0))`), '0');
+  assert.equal(text(`(to-string (trophy-rank-index 3999 ${thresholds} 0))`), '1');
+  assert.equal(text(`(to-string (trophy-rank-index 1 ${thresholds} 0))`), '7');
+  assert.equal(text(`(to-string (trophy-rank-index 0 ${thresholds} 0))`), 'nil');
+  assert.equal(text('(trophy-rank-name 1)'), 'SS');
+  assert.equal(text('(trophy-rank-name nil)'), '-');
+});
+
+test('trophy-progress は、次のランクまでの進み具合を返す', () => {
+  const thresholds = '(list 4000 2000 1000 500 200 100 10 1)';
+
+  assert.equal(text(`(format-fixed (trophy-progress 3000 ${thresholds} 1) 2)`), '0.50');
+  assert.equal(text(`(format-fixed (trophy-progress 2000 ${thresholds} 1) 2)`), '0.00');
+  assert.equal(text(`(format-fixed (trophy-progress 9999 ${thresholds} 0) 2)`), '1.00');
+  assert.equal(text(`(format-fixed (trophy-progress 0 ${thresholds} nil) 2)`), '0.00');
+});
+
+test('format-years は、月数を、年数の文字にする', () => {
+  assert.equal(text('(format-years 101)'), '8 years');
+  assert.equal(text('(format-years 12)'), '1 year');
+  assert.equal(text('(format-years 5)'), '0 years');
+});
+
+test('トロフィーは、項目ごとに、ランクと数を描く', () => {
+  const trophies = renderCardFiles(interpreter, profile).find((file) => file.name === 'trophies-dark.svg');
+
+  for (const expected of ['>Commits<', '>SS<', '>3,456<', '>Pull Requests<', '>Followers<', '>-<', '>Experience<', '>AAA<', '>8 years<', '>Languages<']) {
+    assert.ok(trophies.content.includes(expected), `${expected} がない`);
+  }
+
+  assert.ok(!trophies.content.includes('student-internship'));
 });

@@ -8,6 +8,8 @@ const FALLBACK_COLOR = '#8b949e';
 const OVERVIEW_QUERY = `
   query ($login: String!) {
     user(login: $login) {
+      createdAt
+      followers { totalCount }
       pullRequests { totalCount }
       issues { totalCount }
       contributionsCollection { contributionYears }
@@ -129,12 +131,27 @@ const fetchRepositories = async (token, login) => {
 };
 
 /**
+ * 日付 from から to までの、満の月数を返す。
+ */
+export const monthsBetween = (from, to) => {
+  const months = (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + (to.getUTCMonth() - from.getUTCMonth());
+
+  return to.getUTCDate() < from.getUTCDate() ? months - 1 : months;
+};
+
+/**
  * アカウントの数字を取ってくる。集計は Lisp で行うので、ここでは、取ってきた形のまま返す。
  *
  * 非公開のリポジトリは、トークンがそのリポジトリを読めるときだけ、入る。
  */
-export const fetchProfile = async (token, login) => {
+export const fetchProfile = async (token, login, now = new Date()) => {
   const overview = await request(token, OVERVIEW_QUERY, { login });
+  const createdAt = new Date(overview.createdAt);
+
+  if (Number.isNaN(createdAt.getTime())) {
+    throw new TypeError('GitHub API の応答の createdAt が、日付ではない');
+  }
+
   const [commits, repositories] = await Promise.all([
     fetchCommits(token, login, overview.contributionsCollection.contributionYears),
     fetchRepositories(token, login),
@@ -144,6 +161,8 @@ export const fetchProfile = async (token, login) => {
     commits,
     pullRequests: integer(overview.pullRequests.totalCount, 'pullRequests'),
     issues: integer(overview.issues.totalCount, 'issues'),
+    followers: integer(overview.followers.totalCount, 'followers'),
+    accountMonths: monthsBetween(createdAt, now),
     repositories,
   };
 };

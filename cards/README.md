@@ -12,6 +12,7 @@ GitHub から自分のアカウントの数字を取ってきて、SVG の画像
 | --- | --- | --- |
 | 統計 | `stats-dark.svg`、`stats-light.svg` | スター、コミット、プルリクエスト、Issue、リポジトリの数 |
 | 言語 | `languages-dark.svg`、`languages-light.svg` | 使っている言語の割合（コードの量の多い順に6つ） |
+| トロフィー | `trophies-dark.svg`、`trophies-light.svg` | 8つの項目の数と、数に応じたランク（SSS〜C） |
 
 それぞれ、暗い画面用（`dark`）と、明るい画面用（`light`）の2つを作る。
 
@@ -37,11 +38,13 @@ SVG は、入れ子になった、かっこの構造である。Lisp のリス�
 | `lisp/card.lisp` | カードに共通する、枠と題 |
 | `lisp/stats-card.lisp` | 統計のカード |
 | `lisp/languages-card.lisp` | 言語のカード。言語ごとの集計と、割合の計算も行う |
+| `lisp/trophies.lisp` | トロフィー。ランクの境目の数、ランクの判定、トロフィーの絵 |
 | `lisp/main.lisp` | 起点。書き出すファイル（名前と中身）のリストを作る |
 | `src/main.js` | 起点。下の2つをつなぎ、画像をファイルに書き出す |
 | `src/github.js` | GitHub の GraphQL API から、数字を取ってくる |
 | `src/lisp.js` | kei-lisp の処理系を用意し、JavaScript の値を Lisp に渡す |
 | `test/lisp.test.js` | Lisp の関数のテスト |
+| `test/github.test.js` | JavaScript の関数のテスト |
 | `dist/` | 画像の出力先。Git の管理には入れない |
 | `../.github/workflows/generate-cards.yml` | GitHub Actions の定義 |
 
@@ -72,7 +75,7 @@ GitHub Actions で、非公開のリポジトリも数に入れるには、次�
 
 ## 実行方法
 
-このディレクトリで、画像を作る。`dist/` に、4つの SVG が書き出される。
+このディレクトリで、画像を作る。`dist/` に、6つの SVG が書き出される。
 
 ```sh
 GH_TOKEN="$(gh auth token)" npm run generate
@@ -97,6 +100,8 @@ GitHub Actions は、次のときに動く。
 - コミットの数は、アカウントを作ってからの合計である。非公開のリポジトリでの活動も含む。
 - スターの数、リポジトリの数、言語の割合は、自分が所有するリポジトリ（フォークを除く）で数える。
 - 言語の割合は、GitHub が判定した、言語ごとのコードの量（バイト数）で決まる。`lisp/config.lisp` の `*language-excluded-repositories*` に書いたリポジトリは、集計に入れない。
+- トロフィーのランクの境目の数は、[github-profile-trophy](https://github.com/ryo-ma/github-profile-trophy) のものに合わせている。Languages の境目だけは、独自に決めた。境目は `lisp/trophies.lisp` の `*trophy-thresholds*` で変えられる。
+- トロフィーの Experience は、アカウントを作ってからの年数である。
 - 画像には、非公開のリポジトリの名前は出ない。出るのは、合計の数と、言語の割合だけである。
 - `output` ブランチは、動くたびに、1つのコミットで上書きされる。
 - kei-lisp の引数リストは、省略できる引数（`&optional`）に対応していないので、使わずに書いてある。
