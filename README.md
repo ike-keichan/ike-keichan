@@ -1,12 +1,12 @@
 <div align="center">
   <h2>:chart_with_upwards_trend:　status　:chart_with_upwards_trend:</h2>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=ike-keichan&hide=HTML,CSS&layout=compact&theme=tokyonight" />
-    <img alt="top Langs" width="273" src="https://github-readme-stats.vercel.app/api/top-langs/?username=ike-keichan&hide=HTML,CSS&layout=compact&theme=default" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/languages-dark.svg" />
+    <img alt="Most Used Languages" width="340" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/languages-light.svg" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=ike-keichan&show_icons=true&theme=tokyonight" />
-    <img alt="github stats" width="359" src="https://github-readme-stats.vercel.app/api?username=ike-keichan&show_icons=true&theme=default" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/stats-dark.svg" />
+    <img alt="GitHub Stats" width="300" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/stats-light.svg" />
   </picture>
 </div>
 <div align="center">
