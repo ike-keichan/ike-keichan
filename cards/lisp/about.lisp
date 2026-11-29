@@ -7,7 +7,10 @@
             "        (role \"maybe software engineer\")"
             "        (location 'japan :dual-life (cons 'osaka 'tokyo))"
             "        (loves 'tech-communities"
-            "               (mapcar #'as '(attendee staff speaker)))))"
+            "               (mapcar #'as '(attendee staff speaker)))"
+            "        (member-of '(\"TSKaigi\""
+            "                     \"React Tokyo\""
+            "                     \"フロントエンドカンファレンス関西\"))))"
             ""
             "(introduce \"Keisuke Ikeda\")"))
 
