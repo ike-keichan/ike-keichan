@@ -1,4 +1,7 @@
 <div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/about-dark.svg" /><img alt="About me" width="640" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/about-light.svg" /></picture>
+</div>
+<div align="center">
   <h2>:chart_with_upwards_trend:　status　:chart_with_upwards_trend:</h2>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/status-dark.svg" />
