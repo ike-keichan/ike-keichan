@@ -10,7 +10,7 @@
             "               (mapcar #'as '(attendee staff speaker)))"
             "        (member-of '(\"TSKaigi\""
             "                     \"React Tokyo\""
-            "                     \"フロントエンドカンファレンス関西\"))))"
+            "                     \"Frontend Conference Kansai\"))))"
             ""
             "(introduce \"Keisuke Ikeda\")"))
 
