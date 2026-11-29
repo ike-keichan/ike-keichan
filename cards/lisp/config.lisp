@@ -11,3 +11,20 @@
 
 ;; 言語のカードに載せる言語の数。
 (setq *language-count* 6)
+
+;; README にカードを置くリポジトリ。1つは (リポジトリの名前 置き方) の形である。
+;; 置き方は、:wide（カード2つ分の幅）、:left（左の列）、:right（右の列）のどれかである。
+(setq *repository-cards*
+      (list (list "kei-lisp" :wide)
+            (list "kei-lisp-plugin-graphics" :left)
+            (list "kei-lisp-web" :right)
+            (list "sandbox-nextjs" :left)
+            (list "sandbox-wasm" :right)
+            (list "sandbox-fastapi" :left)
+            (list "sandbox-clojure" :right)))
+
+;; 最近の活動のカードに載せないリポジトリ。
+(setq *recent-excluded-repositories* (list "ike-keichan"))
+
+;; 最近の活動のカードに載せるリポジトリの数。
+(setq *recent-count* 5)

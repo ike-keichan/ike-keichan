@@ -6,6 +6,10 @@ import { createInterpreter, evalToString, renderCardFiles, toLisp } from '../src
 const interpreter = createInterpreter();
 const text = (source) => evalToString(interpreter, source);
 
+// テストでは、テスト用のリポジトリを、README に置くものとして扱う。
+interpreter.evalString('(setq *repository-cards* (list (list "first" :wide) (list "second" :right)))');
+interpreter.evalString('(setq *recent-excluded-repositories* (list "second"))');
+
 const profile = {
   commits: 3456,
   pullRequests: 78,
@@ -27,6 +31,11 @@ const profile = {
   repositories: [
     {
       name: 'first',
+      description: 'A <first> repository',
+      visibility: 'public',
+      pushedOn: '2026-11-20',
+      language: 'TypeScript',
+      languageColor: '#3178c6',
       stars: 5,
       languages: [
         { name: 'TypeScript', color: '#3178c6', size: 600 },
@@ -35,6 +44,11 @@ const profile = {
     },
     {
       name: 'second',
+      description: '',
+      visibility: 'public',
+      pushedOn: '2026-11-10',
+      language: '',
+      languageColor: '#8b949e',
       stars: 7,
       languages: [
         { name: 'Python', color: '#3572A5', size: 200 },
@@ -43,6 +57,11 @@ const profile = {
     },
     {
       name: 'student-internship',
+      description: 'secret description',
+      visibility: 'private',
+      pushedOn: '2026-11-01',
+      language: 'Ruby',
+      languageColor: '#701516',
       stars: 0,
       languages: [{ name: 'Ruby', color: '#701516', size: 90000 }],
     },
@@ -118,6 +137,9 @@ test('card-files は、配色ごとに、2つのカードのファイルを返�
       'streaks-dark.svg',
       'monthly-dark.svg',
       'contributions-dark.svg',
+      'recent-dark.svg',
+      'repo-first-dark.svg',
+      'repo-second-dark.svg',
       'status-light.svg',
       'stats-light.svg',
       'languages-light.svg',
@@ -125,6 +147,9 @@ test('card-files は、配色ごとに、2つのカードのファイルを返�
       'streaks-light.svg',
       'monthly-light.svg',
       'contributions-light.svg',
+      'recent-light.svg',
+      'repo-first-light.svg',
+      'repo-second-light.svg',
     ],
   );
 
@@ -271,4 +296,51 @@ test('トロフィーの画像の幅は、カード2つ分の幅と同じであ�
 
   assert.match(trophies, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="640" /);
   assert.equal(text('(to-string (+ (* *trophy-width* 2) *trophy-gap*))'), '314');
+});
+
+test('wrap-text は、英数字のかたまりの途中では折り返さず、句読点を行の先頭に置かない', () => {
+  const lines = (source) => text(`(join-strings (mapcar (lambda (line) (concatenate line "|")) ${source}))`);
+
+  assert.equal(lines('(wrap-text "hello wonderful world" 8)'), 'hello wonderful|world|');
+  assert.equal(lines('(wrap-text "あいうえお、かきくけこ" 5)'), 'あいうえお、|かきくけこ|');
+  assert.equal(lines('(wrap-text "あいうえおかきくけこ" 5)'), 'あいうえお|かきくけこ|');
+  assert.equal(lines('(wrap-text "" 5)'), '');
+});
+
+test('clamp-lines は、入りきらないとき、最後の行の末尾を「…」にする', () => {
+  const lines = (source) => text(`(join-strings (mapcar (lambda (line) (concatenate line "|")) ${source}))`);
+
+  assert.equal(lines('(clamp-lines (list "abc" "def" "ghi") 2)'), 'abc|de…|');
+  assert.equal(lines('(clamp-lines (list "abc" "def") 2)'), 'abc|def|');
+});
+
+test('リポジトリのカードは、名前、説明、言語、スターを描き、置き方に応じて余白を付ける', () => {
+  const files = renderCardFiles(interpreter, profile);
+  const first = files.find((file) => file.name === 'repo-first-dark.svg').content;
+  const second = files.find((file) => file.name === 'repo-second-dark.svg').content;
+
+  assert.match(first, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="640" height="128" /);
+  assert.ok(first.includes('<svg x="0" y="0" width="640" height="120"'));
+
+  for (const expected of ['>first<', '>A &lt;first&gt; repository<', '>TypeScript<', '>★ 5<']) {
+    assert.ok(first.includes(expected), `${expected} がない`);
+  }
+
+  assert.match(second, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="320" height="128" /);
+  assert.ok(second.includes('<svg x="6" y="0" width="314" height="120"'));
+  assert.ok(second.includes('>★ 7<'));
+});
+
+test('非公開のリポジトリは、カードにできない', () => {
+  assert.throws(() => text('(to-string (find-public-repository (getf *test-profile* :repositories) "student-internship"))'));
+});
+
+test('最近の活動は、公開のリポジトリだけを、設定のものを除いて載せる', () => {
+  const recent = renderCardFiles(interpreter, profile).find((file) => file.name === 'recent-dark.svg').content;
+
+  assert.ok(recent.includes('>first<'));
+  assert.ok(recent.includes('>2026-11-20<'));
+  assert.ok(!recent.includes('>second<'));
+  assert.ok(!recent.includes('student-internship'));
+  assert.ok(!recent.includes('secret description'));
 });

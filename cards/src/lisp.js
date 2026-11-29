@@ -16,6 +16,7 @@ const LISP_FILES = [
   'trophies.lisp',
   'activity.lisp',
   'status.lisp',
+  'repositories.lisp',
   'main.lisp',
 ];
 

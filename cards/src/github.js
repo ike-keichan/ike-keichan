@@ -37,11 +37,21 @@ const COMMITS_QUERY = `
 const REPOSITORIES_QUERY = `
   query ($login: String!, $after: String) {
     user(login: $login) {
-      repositories(first: 100, after: $after, ownerAffiliations: OWNER, isFork: false) {
+      repositories(
+        first: 100
+        after: $after
+        ownerAffiliations: OWNER
+        isFork: false
+        orderBy: { field: PUSHED_AT, direction: DESC }
+      ) {
         pageInfo { hasNextPage endCursor }
         nodes {
           name
+          description
+          isPrivate
+          pushedAt
           stargazerCount
+          primaryLanguage { name color }
           languages(first: 20, orderBy: { field: SIZE, direction: DESC }) {
             edges { size node { name color } }
           }
@@ -160,6 +170,11 @@ const fetchRepositories = async (token, login) => {
     for (const node of page.nodes) {
       repositories.push({
         name: node.name,
+        description: node.description ?? '',
+        visibility: node.isPrivate ? 'private' : 'public',
+        pushedOn: typeof node.pushedAt === 'string' ? node.pushedAt.slice(0, 10) : '',
+        language: node.primaryLanguage?.name ?? '',
+        languageColor: node.primaryLanguage?.color ?? FALLBACK_COLOR,
         stars: integer(node.stargazerCount, 'stargazerCount'),
         languages: node.languages.edges.map((edge) => ({
           name: edge.node.name,
@@ -188,6 +203,7 @@ export const monthsBetween = (from, to) => {
 
 /**
  * アカウントの数字を取ってくる。集計は Lisp で行うので、ここでは、取ってきた形のまま返す。
+ * リポジトリは、最後に更新した日の新しい順に並ぶ。
  *
  * 非公開のリポジトリは、トークンがそのリポジトリを読めるときだけ、入る。
  */
