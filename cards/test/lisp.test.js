@@ -139,6 +139,7 @@ test('card-files は、配色ごとに、すべての画像のファイルを返
       'contributions-dark.svg',
       'recent-dark.svg',
       'about-dark.svg',
+      'header-dark.svg',
       'repo-first-dark.svg',
       'repo-second-dark.svg',
       'status-light.svg',
@@ -150,6 +151,7 @@ test('card-files は、配色ごとに、すべての画像のファイルを返
       'contributions-light.svg',
       'recent-light.svg',
       'about-light.svg',
+      'header-light.svg',
       'repo-first-light.svg',
       'repo-second-light.svg',
     ],
@@ -391,4 +393,26 @@ test('動きを付けない設定のとき、動きの要素は付かない', ()
   } finally {
     interpreter.evalString('(setq *animate* t)');
   }
+});
+
+test('fractal-tree は、深さごとに枝を2つに分け、枝の線を返す', () => {
+  assert.equal(text('(to-string (length (fractal-tree 0 0 10 90 1 "#000")))'), '1');
+  assert.equal(text('(to-string (length (fractal-tree 0 0 10 90 3 "#000")))'), '7');
+  assert.equal(text('(to-string (length (fractal-tree 0 0 10 90 7 "#000")))'), '127');
+});
+
+test('sierpinski は、深さごとに三角形を3つに分ける', () => {
+  assert.equal(text('(to-string (length (sierpinski 0 100 64 0 "#000")))'), '1');
+  assert.equal(text('(to-string (length (sierpinski 0 100 64 4 "#000")))'), '81');
+});
+
+test('見出しの帯は、名前をかっこで囲み、アカウントの名前を添え、木と三角形を左右に描く', () => {
+  const header = renderCardFiles(interpreter, profile).find((file) => file.name === 'header-dark.svg').content;
+
+  assert.match(header, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="640" height="140" /);
+  assert.ok(header.includes('>(</tspan><tspan fill="#70a5fd">Keisuke Ikeda</tspan><tspan fill="#38bdae">)</tspan>'));
+  assert.ok(header.includes('>ike-keichan<'));
+  assert.equal(header.match(/<line /g).length, 254);
+  assert.equal(header.match(/<polygon /g).length, 162);
+  assert.ok(header.includes('<animate attributeName="opacity"'));
 });

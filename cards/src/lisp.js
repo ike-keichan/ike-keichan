@@ -19,6 +19,7 @@ const LISP_FILES = [
   'repositories.lisp',
   'code.lisp',
   'about.lisp',
+  'header.lisp',
   'main.lisp',
 ];
 

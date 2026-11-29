@@ -3,6 +3,9 @@
 ;; 集計するアカウント。
 (setq *login* "ike-keichan")
 
+;; 見出しの帯に、大きく表示する名前。
+(setq *display-name* "Keisuke Ikeda")
+
 ;; 言語のカードに載せない言語。
 (setq *hidden-languages* (list "HTML" "CSS"))
 
