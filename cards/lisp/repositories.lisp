@@ -129,7 +129,7 @@
         (text (:x 20 :y 30 :font-size 15 :font-weight 600 :fill ,(getf theme :title))
               ,(getf repository :name))
         ,@(repository-description
-           (clamp-lines (wrap-text (getf repository :description) (/ (- width 48) 12.0)) 2)
+           (clamp-lines (wrap-text (getf repository :description) (/ (- width 40) 12.0)) 2)
            theme)
         ,@(repository-footer repository theme width))))
 

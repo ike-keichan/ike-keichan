@@ -124,7 +124,7 @@ test('select-languages は、言語がないとき、空のリストを返す', 
   assert.equal(text('(to-string (select-languages nil nil 6))'), 'nil');
 });
 
-test('card-files は、配色ごとに、2つのカードのファイルを返す', () => {
+test('card-files は、配色ごとに、すべての画像のファイルを返す', () => {
   const files = renderCardFiles(interpreter, profile);
 
   assert.deepEqual(
@@ -138,6 +138,7 @@ test('card-files は、配色ごとに、2つのカードのファイルを返�
       'monthly-dark.svg',
       'contributions-dark.svg',
       'recent-dark.svg',
+      'about-dark.svg',
       'repo-first-dark.svg',
       'repo-second-dark.svg',
       'status-light.svg',
@@ -148,6 +149,7 @@ test('card-files は、配色ごとに、2つのカードのファイルを返�
       'monthly-light.svg',
       'contributions-light.svg',
       'recent-light.svg',
+      'about-light.svg',
       'repo-first-light.svg',
       'repo-second-light.svg',
     ],
@@ -343,4 +345,50 @@ test('最近の活動は、公開のリポジトリだけを、設定のもの�
   assert.ok(!recent.includes('>second<'));
   assert.ok(!recent.includes('student-internship'));
   assert.ok(!recent.includes('secret description'));
+});
+
+test('code-spans は、かっこ、文字列、キーワード、注釈に、別々の色を付ける', () => {
+  const svg = text(`(render-svg (cons 'text (cons nil (code-spans "(f :key \\"s\\") ; note" *dark-theme*))))`);
+
+  assert.equal(
+    svg,
+    '<text><tspan fill="#565f89">(</tspan><tspan fill="#a9b1d6">f</tspan><tspan fill="#a9b1d6"> </tspan><tspan fill="#70a5fd">:key</tspan><tspan fill="#a9b1d6"> </tspan><tspan fill="#38bdae">&quot;s&quot;</tspan><tspan fill="#565f89">)</tspan><tspan fill="#a9b1d6"> </tspan><tspan fill="#565f89">; note</tspan></text>',
+  );
+});
+
+test('自己紹介のカードは、Lisp の書き方の文を、行ごとに描く', () => {
+  const about = renderCardFiles(interpreter, profile).find((file) => file.name === 'about-dark.svg').content;
+
+  assert.match(about, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="640" /);
+
+  for (const expected of ['>About me<', '>defun<', '>introduce<', '>role<', '>&quot;maybe software engineer&quot;<', '>:dual-life<', '>cons<', '>loves<', '>mapcar<', '>&quot;Keisuke Ikeda&quot;<']) {
+    assert.ok(about.includes(expected), `${expected} がない`);
+  }
+});
+
+test('動きを付ける設定のとき、帯やマス目に、動きの要素が付く', () => {
+  const files = renderCardFiles(interpreter, profile);
+  const find = (name) => files.find((file) => file.name === name).content;
+
+  assert.equal(text('(to-string *animate*)'), 't');
+  assert.ok(find('languages-dark.svg').includes('<animate attributeName="width" from="0"'));
+  assert.ok(find('monthly-dark.svg').includes('<animate attributeName="height" from="0"'));
+  assert.ok(find('contributions-dark.svg').includes('<animate attributeName="opacity" from="0" to="1"'));
+  assert.ok(find('trophies-dark.svg').includes('<animate attributeName="width" from="0"'));
+  assert.ok(find('status-dark.svg').includes('<animate '));
+});
+
+test('動きを付けない設定のとき、動きの要素は付かない', () => {
+  interpreter.evalString('(setq *animate* nil)');
+
+  try {
+    const files = renderCardFiles(interpreter, profile);
+
+    for (const file of files) {
+      assert.ok(!file.content.includes('<animate'), `${file.name} に動きがある`);
+      assert.ok(!file.content.includes('opacity="0"'), `${file.name} に、見えない要素がある`);
+    }
+  } finally {
+    interpreter.evalString('(setq *animate* t)');
+  }
 });

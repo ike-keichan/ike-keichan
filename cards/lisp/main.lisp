@@ -26,7 +26,9 @@
         (list (concatenate "contributions-" (getf theme :name) ".svg")
               (render-grass-card profile theme))
         (list (concatenate "recent-" (getf theme :name) ".svg")
-              (render-recent-card profile theme))))
+              (render-recent-card profile theme))
+        (list (concatenate "about-" (getf theme :name) ".svg")
+              (render-about-card theme))))
 
 ;; 配色1つ分の、リポジトリのカードのファイルのリストを返す。
 (defun theme-repository-files (profile theme)

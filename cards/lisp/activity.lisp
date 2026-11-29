@@ -118,7 +118,9 @@
      `(rect (:x ,(+ left (* (floor (/ index 7)) *grass-cell-step*))
              :y ,(+ *grass-top* (* (mod index 7) *grass-cell-step*))
              :width ,*grass-cell-size* :height ,*grass-cell-size* :rx 2
-             :fill ,(elt (getf theme :grass) (grass-level (getf day :count))))))
+             :fill ,(elt (getf theme :grass) (grass-level (getf day :count)))
+             ,@(hidden-until-animated))
+            ,@(animation "opacity" 0 1 0.3 (* (floor (/ index 7)) 0.02))))
    calendar))
 
 ;; 月の名前の見出しの要素のリストを返す。月の最初の週の列の上に、月の名前を置く。
@@ -186,7 +188,9 @@
          `(g ()
              (rect (:x ,(- center (/ *monthly-bar-width* 2.0)) :y ,(- *monthly-baseline* height)
                     :width ,*monthly-bar-width* :height ,(* 1.0 height) :rx 2
-                    :fill ,(getf theme :value)))
+                    :fill ,(getf theme :value))
+                   ,@(animation "height" 0 (* 1.0 height) 0.6 (* index 0.05))
+                   ,@(animation "y" *monthly-baseline* (- *monthly-baseline* height) 0.6 (* index 0.05)))
              (text (:x ,center :y ,(+ *monthly-baseline* 16) :font-size 9 :text-anchor "middle"
                     :fill ,(getf theme :label))
                    ,(month-name (read-from-string (subseq (getf month :month) 5 7)))))))

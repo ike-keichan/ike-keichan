@@ -121,7 +121,8 @@
         (rect (:x 20 :y 110 :width ,bar-width :height 4 :rx 2 :fill ,(getf theme :track)))
         (rect (:x 20 :y 110
                :width ,(* bar-width (trophy-progress value thresholds rank-index))
-               :height 4 :rx 2 :fill ,color)))))
+               :height 4 :rx 2 :fill ,color)
+              ,@(animation "width" 0 (* bar-width (trophy-progress value thresholds rank-index)) 0.8 0)))))
 
 ;; トロフィーのリストを、左上から *trophy-columns* 列に並べた要素のリストにする。
 (defun trophy-tiles (trophies theme index)

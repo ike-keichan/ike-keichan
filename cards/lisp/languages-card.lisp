@@ -65,7 +65,8 @@
       (let ((width (/ (* *languages-bar-width* (getf (car languages) :percentage)) 100.0)))
         (cons `(rect (:x ,(* 1.0 x) :y ,*languages-bar-y*
                       :width ,width :height ,*languages-bar-height*
-                      :fill ,(getf (car languages) :color)))
+                      :fill ,(getf (car languages) :color))
+                     ,@(animation "width" 0 width 0.8 0))
               (languages-bar-segments (cdr languages) (+ x width))))))
 
 ;; 割合を表す帯の要素を返す。両端を丸くするために、切り抜きの枠を使う。
