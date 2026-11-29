@@ -1,4 +1,6 @@
 <div align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/header-dark.svg" /><img alt="Keisuke Ikeda (ike-keichan)" width="640" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/header-light.svg" /></picture>
+  <br />
   <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/about-dark.svg" /><img alt="About me" width="640" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/about-light.svg" /></picture>
 </div>
 <div align="center">
