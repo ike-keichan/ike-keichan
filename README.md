@@ -17,13 +17,12 @@
   <div align="left">
     <p>
       These are my artwork programs.
+      You can try them in <a href="https://ike-keichan.github.io/kei-lisp-web/">the demo</a>.
     </p>
-    <ul>
-      <li><a href="https://github.com/ike-keichan/kei-lisp">kei-lisp</a> — A Lisp interpreter implemented in TypeScript</li>
-      <li><a href="https://github.com/ike-keichan/kei-lisp-plugin-graphics">kei-lisp-plugin-graphics</a> — Canvas2D drawing plugin for kei-lisp</li>
-      <li><a href="https://github.com/ike-keichan/kei-lisp-web">kei-lisp-web</a> — A Lisp REPL that runs kei-lisp and kei-lisp-plugin-graphics in a web browser (<a href="https://ike-keichan.github.io/kei-lisp-web/">demo</a>)</li>
-    </ul>
   </div>
+  <a href="https://github.com/ike-keichan/kei-lisp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-kei-lisp-dark.svg" /><img alt="kei-lisp" width="640" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-kei-lisp-light.svg" /></picture></a>
+  <br />
+  <a href="https://github.com/ike-keichan/kei-lisp-plugin-graphics"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-kei-lisp-plugin-graphics-dark.svg" /><img alt="kei-lisp-plugin-graphics" width="320" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-kei-lisp-plugin-graphics-light.svg" /></picture></a><a href="https://github.com/ike-keichan/kei-lisp-web"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-kei-lisp-web-dark.svg" /><img alt="kei-lisp-web" width="320" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-kei-lisp-web-light.svg" /></picture></a>
 </div>
 <div align="center">
   <h2>:desert_island:　sandbox　:desert_island:</h2>
@@ -32,11 +31,12 @@
       These are my sandbox programs.
       I use them as templates or to experiment with something.
     </p>
-    <ul>
-      <li><a href="https://github.com/ike-keichan/sandbox-nextjs">sandbox-nextjs</a> — Next.js (ESLint, Stylelint, Jest, Storybook)</li>
-      <li><a href="https://github.com/ike-keichan/sandbox-wasm">sandbox-wasm</a> — WebAssembly (WAT, JavaScript)</li>
-      <li><a href="https://github.com/ike-keichan/sandbox-fastapi">sandbox-fastapi</a> — FastAPI (MySQL, Docker Compose)</li>
-      <li><a href="https://github.com/ike-keichan/sandbox-clojure">sandbox-clojure</a> — Clojure (Ring, Compojure, MySQL)</li>
-    </ul>
   </div>
+  <a href="https://github.com/ike-keichan/sandbox-nextjs"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-sandbox-nextjs-dark.svg" /><img alt="sandbox-nextjs" width="320" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-sandbox-nextjs-light.svg" /></picture></a><a href="https://github.com/ike-keichan/sandbox-wasm"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-sandbox-wasm-dark.svg" /><img alt="sandbox-wasm" width="320" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-sandbox-wasm-light.svg" /></picture></a>
+  <br />
+  <a href="https://github.com/ike-keichan/sandbox-fastapi"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-sandbox-fastapi-dark.svg" /><img alt="sandbox-fastapi" width="320" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-sandbox-fastapi-light.svg" /></picture></a><a href="https://github.com/ike-keichan/sandbox-clojure"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-sandbox-clojure-dark.svg" /><img alt="sandbox-clojure" width="320" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/repo-sandbox-clojure-light.svg" /></picture></a>
+</div>
+<div align="center">
+  <h2>:clock3:　recent　:clock3:</h2>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/recent-dark.svg" /><img alt="Recently Updated" width="640" src="https://raw.githubusercontent.com/ike-keichan/ike-keichan/output/recent-light.svg" /></picture>
 </div>
