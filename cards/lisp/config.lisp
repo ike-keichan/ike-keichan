@@ -18,7 +18,7 @@
 ;; README にカードを置くリポジトリ。1つは (リポジトリの名前 置き方) の形である。
 ;; 置き方は、:wide（カード2つ分の幅）か、:half（カード1つ分の幅。2枚を横に並べる）である。
 (setq *repository-cards*
-      (list (list "kei-lisp" :wide)
+      (list (list "kei-lisp" :half)
             (list "kei-lisp-plugin-graphics" :half)
             (list "kei-lisp-web" :half)
             (list "sandbox-nextjs" :half)

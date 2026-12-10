@@ -130,6 +130,7 @@ test('card-files は、配色ごとに、すべての画像のファイルを返
   assert.deepEqual(
     files.map((file) => file.name),
     [
+      'spacer.svg',
       'status-dark.svg',
       'stats-dark.svg',
       'languages-dark.svg',

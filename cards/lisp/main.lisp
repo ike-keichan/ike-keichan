@@ -45,4 +45,4 @@
                       (append (theme-card-files profile languages theme)
                               (theme-repository-files profile theme))))
             *themes*
-            nil)))
+            (list (list "spacer.svg" (render-spacer))))))

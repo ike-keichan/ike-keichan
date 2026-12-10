@@ -152,6 +152,19 @@
                margin
                0))))
 
+;; カード1つ分の幅の、何も描かれていない画像を、SVG の文字で返す。
+;;
+;; カードの数が奇数のとき、最後の段の右に置く。README は中央にそろえているので、これがないと、
+;; 最後の1枚が中央に来る。高さは 1 なので、狭い画面で縦に並んでも、すきまにならない。
+(defun render-spacer ()
+  (let ((width (+ *card-width* *card-gap*)))
+    (render-svg
+     `(svg (:xmlns "http://www.w3.org/2000/svg"
+            :width ,width :height 1
+            :viewBox ,(concatenate "0 0 " (to-string width) " 1")
+            :aria-hidden "true")
+        (rect (:width ,width :height 1 :fill "none"))))))
+
 ;; README に置くリポジトリ1つ分の、ファイル（名前と中身）を返す。
 ;; entry は (リポジトリの名前 置き方) の形である。
 (defun repository-file (repositories theme entry)
