@@ -7,7 +7,7 @@ const interpreter = createInterpreter();
 const text = (source) => evalToString(interpreter, source);
 
 // テストでは、テスト用のリポジトリを、README に置くものとして扱う。
-interpreter.evalString('(setq *repository-cards* (list (list "first" :wide) (list "second" :right)))');
+interpreter.evalString('(setq *repository-cards* (list (list "first" :wide) (list "second" :half)))');
 interpreter.evalString('(setq *recent-excluded-repositories* (list "second"))');
 
 const profile = {
@@ -330,7 +330,7 @@ test('リポジトリのカードは、名前、説明、言語、スターを�
     assert.ok(first.includes(expected), `${expected} がない`);
   }
 
-  assert.match(second, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="320" height="128" /);
+  assert.match(second, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="326" height="128" /);
   assert.ok(second.includes('<svg x="6" y="0" width="314" height="120"'));
   assert.ok(second.includes('>★ 7<'));
 });

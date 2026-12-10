@@ -135,11 +135,12 @@
 
 ;; README に置く、リポジトリのカードの画像の要素を返す。
 ;;
-;; layout は、置き方を表す。:wide は、カード2つ分の幅の1枚。:left と :right は、
-;; 2枚を横にすきまなく並べたときに、あいだが *card-gap* になるように、片側に余白を付けた1枚である。
+;; layout は、置き方を表す。:wide は、カード2つ分の幅の1枚。:half は、カード1つ分の幅の1枚で、
+;; 左右に *card-gap* の半分ずつの余白を付ける。2枚を横にすきまなく並べると、あいだが *card-gap* になり、
+;; カードの両端は :wide の1枚と揃う。狭い画面で縦に並んでも、余白が左右で同じなので、ずれない。
 (defun repository-image (repository theme layout)
-  (let* ((half (/ *wide-card-width* 2))
-         (width (if (eq layout :wide) *wide-card-width* half))
+  (let* ((margin (if (eq layout :wide) 0 (/ *card-gap* 2)))
+         (width (if (eq layout :wide) *wide-card-width* (+ *card-width* *card-gap*)))
          (card-width (if (eq layout :wide) *wide-card-width* *card-width*))
          (height (+ *repository-card-height* *repository-image-bottom*)))
     `(svg (:xmlns "http://www.w3.org/2000/svg"
@@ -148,7 +149,7 @@
            :role "img" :aria-label ,(getf repository :name))
        (title () ,(getf repository :name))
        ,(place (repository-card repository theme card-width)
-               (if (eq layout :right) (- half *card-width*) 0)
+               margin
                0))))
 
 ;; README に置くリポジトリ1つ分の、ファイル（名前と中身）を返す。
