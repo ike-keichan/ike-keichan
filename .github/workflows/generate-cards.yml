@@ -6,20 +6,26 @@ on:
     paths:
       - cards/**
       - .github/workflows/generate-cards.yml
+  # プルリクエストでは、テストだけを動かす。カードの生成と公開はしない。
+  pull_request:
+    paths:
+      - cards/**
+      - .github/workflows/generate-cards.yml
   schedule:
     # 毎日 06:00（日本時間）
     - cron: '0 21 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
+# main とプルリクエストで、たがいに実行を取り消さないように、ブランチごとに分ける。
 concurrency:
-  group: generate-cards
+  group: generate-cards-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  generate:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,6 +42,25 @@ jobs:
       - name: Test
         working-directory: cards
         run: npm test
+
+  generate:
+    # テストが通ったときだけ、カードを作って公開する。プルリクエストでは動かさない。
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: cards/.node-version
+
+      - name: Install
+        working-directory: cards
+        run: npm ci
 
       - name: Generate
         working-directory: cards
