@@ -1,0 +1,34 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /cards
+    # 毎週月曜の 9:00（日本時間）に確かめる。
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    # 公開から 3 日たっていない版は、入れない。
+    # 乗っ取られたパッケージの不正な版を、見つかる前に取り込まないようにするため。
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: update
+
+  - package-ecosystem: github-actions
+    directory: /
+    # 毎週月曜の 9:00（日本時間）に確かめる。
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: update
+    groups:
+      github-actions:
+        patterns:
+          - '*'
